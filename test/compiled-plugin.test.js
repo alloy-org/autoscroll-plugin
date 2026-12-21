@@ -9,5 +9,6 @@ describe("build/compiled.js", () => {
     expect(Object.keys(plugin.appOption).sort()).toEqual(["Autoscroll restart", "Autoscroll stop", "auto-scroll"]);
     expect(typeof plugin.renderEmbed).toBe("function");
     expect(plugin.appOption["Autoscroll stop"].check()).toBe(false);
+    expect(typeof plugin.onEmbedCall).toBe("function");
   });
 });

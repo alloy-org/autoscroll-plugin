@@ -1,9 +1,10 @@
-// Production build: bundles the prompt's React-API form into a client IIFE, then bundles the plugin with that client
+// Production build: bundles the React-API embed client (prompt form and reader) into an IIFE, then bundles the plugin with that client
 // (and its CSS) inlined through virtual modules, writing build/compiled.js for pasting into the plugin note.
 import esbuild from "esbuild"
 import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
+import { createScssPlugin } from "./scss-plugin.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LIB_DIRECTORY = path.join(__dirname, "lib");
@@ -18,7 +19,7 @@ const PREACT_ALIASES = { "react": "preact/compat", "react-dom": "preact/compat",
 const VIRTUAL_MODULE_NAMES = ["client-bundle"];
 
 // ------------------------------------------------------------------------------------------
-// @desc esbuild plugin resolving bare imports (e.g. "autoscroll/autoscroll-session") against lib/, trying .jsx then
+// @desc esbuild plugin resolving bare imports (e.g. "autoscroll/autoscroll-run-registry") against lib/, trying .jsx then
 //   .js. Unmatched imports return null so esbuild falls back to node_modules.
 const absoluteImportsPlugin = {
   name: "absolute-imports",
@@ -63,14 +64,14 @@ const clientBuild = await esbuild.build({
   alias: PREACT_ALIASES,
   bundle: true,
   define: { "process.env.NODE_ENV": '"production"' },
-  entryPoints: [path.join(LIB_DIRECTORY, "embed/autoscroll-form-load.jsx")],
+  entryPoints: [path.join(LIB_DIRECTORY, "embed/client-load.jsx")],
   format: "iife",
   jsx: "automatic",
   jsxImportSource: "preact",
   loader: { ".jsx": "jsx" },
   minify: true,
   outdir: path.join(__dirname, "build/client"),
-  plugins: [absoluteImportsPlugin],
+  plugins: [absoluteImportsPlugin, createScssPlugin({ style: "compressed" })],
   target: ["chrome91", "firefox90", "safari15", "edge91"],
   write: false,
 });

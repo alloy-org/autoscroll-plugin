@@ -1,25 +1,35 @@
 # Amplenote Autoscroll plugin
 
-Scrolls the open note hands-free at a chosen rate.
+Scrolls a note hands-free at a chosen rate, in a reader view with play controls.
 
 | App option | When it shows | What it does |
 |---|---|---|
-| `auto-scroll` | Always | Opens a prompt (a React form in an embed) asking the rate in **seconds per page** (slider + number field) and when to stop: at the end of the note, when "Autoscroll stop" is run, or after X minutes. |
-| `Autoscroll stop` | While a run is active (`check`) | Ends the run. |
-| `Autoscroll restart` | When no run is active and one started within the last 24 hours (`check`) | Repeats that run on the same note with the same choices. |
+| `auto-scroll` | Always | Opens a prompt (a React form in an embed) asking the rate in **seconds per page** (slider + number field) and when to stop: at the end of the note, when "Autoscroll stop" is run, or after X minutes. It then opens the note in the reader. |
+| `Autoscroll stop` | While a reader is running (`check`) | Stops the reader within a second. |
+| `Autoscroll restart` | When no reader is running and a run started within the last 24 hours (`check`) | Reopens that note in the reader with the same choices. |
 
-The last run is saved with `app.setSetting("Last autoscroll", json)`, so restart works across devices.
+## How it works
 
-## How scrolling works (and its limits)
+The plugin API can't scroll the editor itself, so the plugin opens the note in a **reader embed**
+(`app.openEmbed`, then `app.navigate` to the plugin's page):
 
-The plugin API has no pixel scroll. The only way a plugin can move the editor's scroll position is `app.navigate` to a
-heading anchor (`/notes/UUID#Heading`) or a task (`/notes/UUID?highlightTaskUUID=…`). Autoscroll steps through
-**stops**: the top of the note, every heading, and any task more than half a page below the previous stop. It waits at
-each stop for as long as the text before the next stop would take at the chosen rate. A "page" is estimated as 32
-rendered lines of ~90 characters, and an image counts as 12 lines (see `lib/constants/autoscroll.js`).
-
-So the motion jumps rather than glides, and a long stretch with no headings shows as one long pause. For the "Autoscroll stop" and
-"after X minutes" conditions, the run loops back to the top at the end. It re-reads the note each time it loops, so edits are picked up.
+- **Formatting.** Each render reads the note and passes it to `app.htmlFromContent`. The host renders it with its own
+  editor (a readonly ProseMirror view), so the markup is the editor's: headings, bullet/number/task items with indents,
+  tables, CodeMirror code blocks, and so on. That markup arrives without the editor's stylesheet, which ships as a
+  fingerprinted webpack pack. `lib/embed/styles/note-content.scss` supplies the styles instead, adapted from
+  dashboard-plugin's Note Peek rules for the same markup. Colors come from the host theme through
+  `app.context.getStyleProperties()`.
+- **Scrolling.** A `requestAnimationFrame` loop moves one viewport height per *seconds-per-page*. It keeps a fractional
+  position, so slow rates still move. If you scroll by hand, it carries on from where you left it.
+- **Controls.** A floating bar at the bottom has slower (− / ←), play/pause (space), faster (+ / →), the live rate,
+  stop, a progress line, a countdown in minutes mode, and "Scroll again" once a run ends. The note name links back
+  to the editor.
+- **Stop conditions.** *End of note* stops once the bottom is reached. *Autoscroll stop* holds at the end until it is
+  stopped. *Minutes* stops when time runs out, and holds at the end if the end comes first.
+- **Plugin ↔ reader.** The reader sends `autoscrollHeartbeat` every second. The plugin answers `{ stop }`, which is
+  how the `Autoscroll stop` option reaches it. Once heartbeats stop arriving (the reader was closed), the run no
+  longer counts as active.
+- **Restart.** The last run is saved with `app.setSetting("Last autoscroll", json)`, so restart works across devices.
 
 ## Build
 
@@ -45,7 +55,9 @@ npm test
 ## Layout
 
 - `lib/plugin.js`: app options, `renderEmbed`, `onEmbedCall`
-- `lib/autoscroll/`: the prompt flow, the run loop (`autoscroll-session.js`), stop building (`scroll-stops.js`), and the last-run setting
-- `lib/embed/`: the React form shown in the prompt (built with the React API and bundled with `preact/compat`)
-- `lib/embed-html.js`: the embed document that inlines the compiled form
-- `esbuild.js`: two-pass build. The client form is bundled first, then inlined into the plugin bundle.
+- `lib/autoscroll/`: the prompt flow, reader args and note rendering, the run registry (heartbeats/stop), and the
+  last-run setting
+- `lib/embed/`: the React client (built with the React API, bundled with `preact/compat`). It contains the prompt
+  form, the reader and its toolbar, the scroll engine, and the styles.
+- `lib/embed-html.js`: the embed document that inlines the compiled client
+- `esbuild.js`: two-pass build. The client and its SCSS are bundled first, then inlined into the plugin bundle.

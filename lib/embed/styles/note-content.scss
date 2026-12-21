@@ -1,0 +1,485 @@
+// Styles for note HTML from app.htmlFromContent, which is the host editor's readonly markup (div.ample-editor.readonly
+// with bullet-list-item, check-list-item, heading and other node classes) without the editor's own stylesheet, which
+// the embed cannot load. Adapted from dashboard-plugin's Note Peek rules for the same markup; colors resolve through
+// the host theme's custom properties from app.context.getStyleProperties.
+@use 'theme-tokens' as *;
+
+$check-list-indent-step: 20px;
+$list-item-indent-step: 16px;
+$list-item-margin: 4px;
+$list-item-marker-gutter: 30px;
+$reader-font-size: 18px;
+
+.autoscroll-note {
+  color: $color-text;
+  font-size: $reader-font-size;
+  line-height: 1.6;
+
+  /* HeadingView injects a material-icons "link" anchor, and note links carry an .icon whose
+   * ::after content is a material ligature — neither font is available in the embed, so hide them
+   * rather than letting the raw words "link" / "description" appear inline. */
+  .heading-anchor,
+  .link > .icon {
+    display: none;
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  .heading {
+    color: $color-navy;
+    line-height: 1.25;
+    margin: 0 0 $sp-xs;
+    position: relative;
+  }
+
+  h1, h1.heading { font-size: $medium-heading-font-size; }
+  h2, h2.heading { font-size: $small-heading-font-size; }
+  h3, h3.heading { font-size: $small-heading-font-size; }
+  h4, h5, h6 { font-size: $default-font-size; }
+
+  /* Headings wrap their text in an <a> for deep-linking; keep them looking like headings. */
+  .heading > a:not(.link):not(.heading-anchor) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  p, blockquote, pre, table {
+    margin: 0 0 $sp-sm;
+  }
+
+  ol, ul {
+    margin: 0 0 $sp-sm;
+    padding-left: $sp-lg;
+  }
+
+  li {
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: $color-link;
+  }
+
+  strong {
+    color: $color-navy;
+  }
+
+  blockquote {
+    border-left: 3px solid $color-border;
+    color: $color-text-secondary;
+    padding-left: $sp-sm;
+  }
+
+  code, pre {
+    background: $color-bg-page;
+    border-radius: $radius-sm;
+    font-size: $smaller-font-size;
+  }
+
+  code {
+    padding: 1px $sp-xs;
+  }
+
+  /* A long code line wraps, so the reader never needs sideways scrolling. */
+  pre {
+    white-space: pre-wrap;
+    padding: $sp-sm;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  table {
+    border-collapse: collapse;
+    max-width: 100%;
+
+    td, th {
+      border: 1px solid $color-border;
+      padding: $sp-xs $sp-sm;
+      text-align: left;
+    }
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid $color-border;
+    margin: $sp-sm 0;
+  }
+
+  .bullet-list-item,
+  .number-list-item {
+    margin: 0 0 $list-item-margin;
+    position: relative;
+
+    @for $indent from 0 through 9 {
+      &.indent-#{$indent} {
+        padding-left: #{($indent * $list-item-indent-step) + $list-item-marker-gutter};
+      }
+    }
+
+    .visible-list-item {
+      display: block;
+      position: relative;
+
+      p {
+        margin: 0;
+      }
+
+      &::before {
+        left: -$list-item-marker-gutter;
+        position: absolute;
+        text-align: center;
+        width: $list-item-marker-gutter;
+      }
+    }
+  }
+
+  /* Solid bullets at even indents, hollow circles at odd — same pairing as ample-editor. */
+  .bullet-list-item {
+    &.indent-0 .visible-list-item::before,
+    &.indent-2 .visible-list-item::before {
+      content: "\2022";
+      font-size: 1.35em;
+      line-height: 1;
+      top: -0.15em;
+    }
+
+    &.indent-1,
+    &.indent-3,
+    &.indent-4,
+    &.indent-5,
+    &.indent-6,
+    &.indent-7,
+    &.indent-8,
+    &.indent-9 {
+      .visible-list-item::before {
+        content: "\26AC";
+        font-size: 1em;
+        line-height: 1;
+        top: 0.1em;
+      }
+    }
+
+    &[data-crossed-out-at] .visible-list-item {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+  }
+
+  .number-list-item {
+    @for $indent from 0 through 9 {
+      &.indent-#{$indent} .visible-list-item {
+        counter-increment: number-list-items-#{$indent};
+      }
+    }
+
+    &.indent-0 .visible-list-item::before { content: counter(number-list-items-0) ". "; }
+    &.indent-1 .visible-list-item::before { content: counter(number-list-items-1, lower-alpha) ". "; }
+    &.indent-2 .visible-list-item::before { content: counter(number-list-items-2, lower-roman) ". "; }
+    &.indent-3 .visible-list-item::before { content: counter(number-list-items-3, upper-alpha) ". "; }
+    &.indent-4 .visible-list-item::before { content: counter(number-list-items-4, upper-roman) ". "; }
+    &.indent-5 .visible-list-item::before { content: counter(number-list-items-5) ". "; }
+    &.indent-6 .visible-list-item::before { content: counter(number-list-items-6, lower-alpha) ". "; }
+    &.indent-7 .visible-list-item::before { content: counter(number-list-items-7, lower-roman) ". "; }
+    &.indent-8 .visible-list-item::before { content: counter(number-list-items-8, upper-alpha) ". "; }
+    &.indent-9 .visible-list-item::before { content: counter(number-list-items-9, upper-roman) ". "; }
+
+    .visible-list-item::before {
+      text-align: right;
+    }
+  }
+
+  :not(.number-list-item) + .number-list-item,
+  .number-list-item:first-child {
+    counter-reset: number-list-items-0 number-list-items-1 number-list-items-2 number-list-items-3
+      number-list-items-4 number-list-items-5 number-list-items-6 number-list-items-7
+      number-list-items-8 number-list-items-9;
+  }
+
+  /* app.htmlFromContent serializes each task as a checkbox followed by either a content-container or
+   * its paragraph children. Recreate ample-editor's readonly task-card surface without its interactive
+   * row-wrapper, widgets, expander, or Material Icons dependencies. */
+  .check-list-item,
+  li:has(input[type="checkbox"]) {
+    align-items: center;
+    background: $color-bg-page;
+    border-left: 4px solid $color-border;
+    border-radius: 4px;
+    margin: 0 0 6px;
+    min-height: 44px;
+    position: relative;
+  }
+
+  /* Marked wraps Amplenote's exported task form (`- [ ] task`, with blank lines between tasks) in
+   * checkbox-bearing list items and paragraphs. Remove list chrome and keep that paragraph on one
+   * checkbox/text grid row so dev fixtures exercise the same visual contract as production HTML. */
+  ul:has(> li input[type="checkbox"]) {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  li:has(input[type="checkbox"]) {
+    column-gap: 7px;
+    display: flex;
+    padding: 0 $sp-sm 0 10px;
+
+    > p {
+      align-items: center;
+      column-gap: 10px;
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      line-height: 20px;
+      margin: 0;
+      padding: 10px 0;
+      width: 100%;
+    }
+  }
+
+  .check-list-item {
+    display: block;
+
+    @for $indent from 1 through 9 {
+      &.indent-#{$indent} {
+        margin-left: #{$indent * $check-list-indent-step};
+      }
+    }
+
+    &.task-score-bucket-1 { border-left-color: $color-blue; }
+    &.task-score-bucket-2 { border-left-color: $color-warning; }
+    &.task-score-bucket-3 { border-left-color: $color-agenda-priority-urgent; }
+
+    /* The production renderer supplies this full row around the nested input and content containers.
+     * It must own the horizontal layout; putting the wrapper itself in a checkbox-sized grid column
+     * compresses the whole task to one word per line. */
+    > .row-wrapper {
+      align-items: center;
+      display: flex;
+      min-height: 44px;
+      width: 100%;
+
+      > .input-container {
+        flex: 0 0 16px;
+        height: 16px;
+        margin: 0 10px;
+        position: relative;
+
+        > input[type="checkbox"] {
+          height: 16px;
+          margin: 0;
+          opacity: 0;
+          position: absolute;
+          width: 16px;
+        }
+
+        > .checkbox {
+          border: 2px solid $color-text-muted;
+          border-radius: 2px;
+          box-sizing: border-box;
+          display: block;
+          font-size: 0;
+          height: 16px;
+          position: relative;
+          width: 16px;
+        }
+
+        > input[type="checkbox"]:checked + .checkbox {
+          background: $color-success;
+          border-color: $color-success;
+
+          &::after {
+            border: solid;
+            border-width: 0 2px 2px 0;
+            @include contrasting-color(border-color, $color-success);
+            content: "";
+            height: 7px;
+            left: 4px;
+            position: absolute;
+            top: 1px;
+            transform: rotate(45deg);
+            width: 4px;
+          }
+        }
+      }
+
+      > .content-container {
+        flex: 1;
+        line-height: 20px;
+        min-width: 0;
+        padding: 10px 0;
+        word-break: break-word;
+
+        p {
+          margin: 0;
+        }
+      }
+
+      > .expander,
+      > .inline-details,
+      > .task-expander-container,
+      > .widget-popup-container,
+      > .widgets-bar-container {
+        display: none;
+      }
+    }
+
+    > .details-container {
+      display: none;
+    }
+
+    /* The host can also return its compact serializer form without a row-wrapper. Keep that shape on
+     * the same two-column layout while the full production row above remains a normal flex row. */
+    &:not(:has(> .row-wrapper)) {
+      column-gap: 10px;
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      padding: 0 $sp-sm 0 10px;
+    }
+  }
+
+  .check-list-item:not(:has(> .row-wrapper)),
+  li:has(input[type="checkbox"]) {
+    > input[type="checkbox"],
+    > p > input[type="checkbox"] {
+      appearance: none;
+      background: transparent;
+      border: 2px solid $color-text-muted;
+      border-radius: 2px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+      grid-column: 1;
+      grid-row: 1;
+      height: 16px;
+      margin: 0;
+      pointer-events: none;
+      position: relative;
+      width: 16px;
+
+      &:checked {
+        background: $color-success;
+        border-color: $color-success;
+
+        &::after {
+          border: solid;
+          border-width: 0 2px 2px 0;
+          @include contrasting-color(border-color, $color-success);
+          content: "";
+          height: 7px;
+          left: 4px;
+          position: absolute;
+          top: 1px;
+          transform: rotate(45deg);
+          width: 4px;
+        }
+      }
+    }
+  }
+
+  .check-list-item:not(:has(> .row-wrapper)) {
+    > .content-container,
+    > p {
+      flex: 1;
+      grid-column: 2;
+      grid-row: 1;
+      line-height: 20px;
+      margin: 0;
+      min-width: 0;
+      padding: 10px 0;
+      word-break: break-word;
+    }
+
+    > .content-container {
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  .check-list-item {
+    &.done,
+    &[data-completedat],
+    &[data-dismissedat] {
+      opacity: 0.65;
+
+      > .content-container,
+      > p,
+      > .row-wrapper > .content-container {
+        text-decoration: line-through;
+      }
+    }
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// ------------------------------------------------------------------------------------------
+// Reader-specific additions for markup the Note Peek rules leave unstyled, checked against real htmlFromContent
+// output: paragraph and heading rhythm (the host inlines margin:0 on every paragraph, so spacing is padding), number
+// markers set off from their text, and CodeMirror's rendered code blocks.
+.autoscroll-note {
+  .ample-editor-editor > p,
+  blockquote > p,
+  .visible-list-item > p,
+  .content-container > p {
+    padding: 2px 0;
+  }
+
+  .ample-editor-editor > p + p {
+    padding-top: 0.6em;
+  }
+
+  .heading {
+    margin: 1.2em 0 0.4em;
+  }
+
+  .ample-editor-editor > .heading:first-child {
+    margin-top: 0;
+  }
+
+  .number-list-item .visible-list-item::before {
+    box-sizing: border-box;
+    padding-right: 0.4em;
+    text-align: right;
+  }
+
+  blockquote {
+    margin: 0.6em 0;
+  }
+
+  .table-wrapper {
+    margin: 0.6em 0;
+    overflow-x: auto;
+
+    .selection-outline {
+      display: none;
+    }
+  }
+
+  .code-block {
+    background: $color-bg-page;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: $smaller-font-size;
+    line-height: 1.5;
+    margin: 0.6em 0;
+    padding: $sp-sm $sp-md;
+
+    .cm-line {
+      white-space: pre-wrap;
+    }
+
+    .code-block-copy-icon {
+      display: none;
+    }
+
+    .cm-comment { color: $color-text-muted; font-style: italic; }
+    .cm-keyword, .cm-modifier { color: #a24fc8; }
+    .cm-number, .cm-bool, .cm-atom { color: #c8701e; }
+    .cm-property, .cm-propertyName, .cm-function { color: $color-link; }
+    .cm-string, .cm-string2 { color: #2f8f55; }
+    .cm-typeName, .cm-className { color: #b58a00; }
+  }
+}

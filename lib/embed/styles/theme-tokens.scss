@@ -1,0 +1,41 @@
+// SCSS-only design tokens (no CSS output). Colors read the host theme's custom properties, which the embed installs
+// from app.context.getStyleProperties, with light-theme fallbacks for a host that supplies none.
+
+$color-agenda-priority-urgent: #3b6fe0;
+$color-bg-page: var(--color-background-secondary, #f5f7fa);
+$color-blue: var(--color-background-action-high-contrast, #2a7ae2);
+$color-border: var(--color-border-primary, #dde3ea);
+$color-link: var(--color-text-link, #2a7ae2);
+$color-navy: var(--color-text-high-contrast, #1c2b45);
+$color-success: var(--color-text-status, #2e9e6a);
+$color-text: var(--color-text-high-contrast, #222b38);
+$color-text-muted: var(--color-text-low-contrast, #8590a0);
+$color-text-secondary: var(--color-text-medium-contrast, #5b6676);
+$color-warning: #e08a2e;
+
+// Spacing
+$sp-xs: 4px;
+$sp-sm: 8px;
+$sp-md: 12px;
+$sp-lg: 16px;
+$sp-xl: 24px;
+
+// Radii
+$radius-sm: 6px;
+$radius-md: 10px;
+
+// Type scale, sized for reading at a distance
+$smaller-font-size: 15px;
+$default-font-size: 18px;
+$small-heading-font-size: 22px;
+$medium-heading-font-size: 28px;
+
+// ------------------------------------------------------------------------------------------
+// Black or white against a fill, whichever contrasts more.
+@mixin contrasting-color($property, $background) {
+  #{$property}: #ffffff;
+
+  @supports (color: lab(from red l a b)) {
+    #{$property}: lab(from $background clamp(0, (65.1 - l) * 1000, 100) 0 0);
+  }
+}
