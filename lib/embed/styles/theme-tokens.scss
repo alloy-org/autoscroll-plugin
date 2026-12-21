@@ -24,11 +24,15 @@ $sp-xl: 24px;
 $radius-sm: 6px;
 $radius-md: 10px;
 
-// Type scale, sized for reading at a distance
-$smaller-font-size: 15px;
-$default-font-size: 18px;
-$small-heading-font-size: 22px;
-$medium-heading-font-size: 28px;
+// Type scale, matching the note editor's (ample-editor's _heading.scss and its 15px body, 16px on small screens), so a
+// note wraps in the reader where it wraps in the editor. The reader's zoom buttons scale from here.
+$smaller-font-size: 0.9em;
+$default-font-size: 15px;
+$default-font-size-small-screen: 16px;
+$h1-font-size: 24px;
+$h2-font-size: 21px;
+$h3-font-size: 18px;
+$small-screen-maximum-width: 600px;
 
 // ------------------------------------------------------------------------------------------
 // Black or white against a fill, whichever contrasts more.

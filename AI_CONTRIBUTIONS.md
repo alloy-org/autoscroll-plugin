@@ -4,6 +4,20 @@ Code authored or substantially modified by AI models, newest first.
 
 ---
 
+## 2026-12-21 — Editor-matched text sizes and reader zoom
+
+**Model:** Claude Opus 5.5
+**Files created:** `lib/embed/reader-zoom.js`, `test/reader-zoom.test.js`
+**Files modified:** `lib/constants/autoscroll.js`, `lib/embed/autoscroll-reader.jsx`, `lib/embed/reader-toolbar.jsx`,
+`lib/embed/styles/{note-content,reader,theme-tokens}.scss`, `README.md`
+
+**Task:** The reader's text was 20–30% larger than the editor's, so code blocks wrapped on phones. The type scale now
+matches ample-editor: 15px body (16px under 600px), 24/21/18px headings, line-height 1.5, and phone-width margins.
+Zoom out and zoom in buttons now sit in a separate group in the control bar. They apply CSS `zoom` to the note, keep
+the reading position, and are remembered per device.
+
+---
+
 ## 2026-12-21 — Reader embed with smooth scrolling and play controls
 
 **Model:** Claude Opus 5.5

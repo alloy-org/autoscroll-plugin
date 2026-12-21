@@ -2,6 +2,7 @@
 @use 'theme-tokens' as *;
 
 $toolbar-height: 56px;
+$zoom-button-size: 28px;
 
 html, body {
   background: var(--color-background-primary, #fff);
@@ -16,6 +17,11 @@ html, body {
     margin: 0 auto;
     max-width: 760px;
     padding: $sp-xl $sp-lg 0;
+
+    // Phones get the editor's narrow margins, so a line holds as much as it does in the editor.
+    @media (max-width: $small-screen-maximum-width) {
+      padding: $sp-lg $sp-md 0;
+    }
   }
 
   // Lets the last lines scroll up to the middle of the screen instead of sitting behind the control bar.
@@ -94,6 +100,42 @@ html, body {
   }
 }
 
+// The zoom buttons sit apart from the scroll controls, on their own tinted pill, so they read as a separate group.
+.reader-zoom {
+  align-items: center;
+  background: $color-bg-page;
+  border: 1px solid $color-border;
+  border-radius: 999px;
+  display: inline-flex;
+  gap: 2px;
+  margin-left: $sp-xl;
+  padding: 3px;
+}
+
+.reader-zoom-button {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: $color-text-secondary;
+  cursor: pointer;
+  display: inline-flex;
+  height: $zoom-button-size;
+  justify-content: center;
+  padding: 0;
+  width: $zoom-button-size;
+
+  &:hover:not(:disabled) {
+    background: var(--color-background-primary, #fff);
+    color: $color-link;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+  }
+}
+
 .reader-rate {
   color: $color-text-secondary;
   font-size: 13px;
@@ -124,6 +166,19 @@ html, body {
   .reader-toolbar-row {
     grid-template-columns: auto;
     justify-content: center;
+    padding: 0 $sp-sm;
+  }
+
+  .reader-controls {
+    gap: 6px;
+  }
+
+  .reader-rate {
+    min-width: 0;
+  }
+
+  .reader-zoom {
+    margin-left: 20px;
   }
 
   .reader-note-name, .reader-status {

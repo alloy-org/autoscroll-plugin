@@ -8,12 +8,15 @@ $check-list-indent-step: 20px;
 $list-item-indent-step: 16px;
 $list-item-margin: 4px;
 $list-item-marker-gutter: 30px;
-$reader-font-size: 18px;
 
 .autoscroll-note {
   color: $color-text;
-  font-size: $reader-font-size;
-  line-height: 1.6;
+  font-size: $default-font-size;
+  line-height: 1.5;
+
+  @media (max-width: $small-screen-maximum-width) {
+    font-size: $default-font-size-small-screen;
+  }
 
   /* HeadingView injects a material-icons "link" anchor, and note links carry an .icon whose
    * ::after content is a material ligature — neither font is available in the embed, so hide them
@@ -31,10 +34,10 @@ $reader-font-size: 18px;
     position: relative;
   }
 
-  h1, h1.heading { font-size: $medium-heading-font-size; }
-  h2, h2.heading { font-size: $small-heading-font-size; }
-  h3, h3.heading { font-size: $small-heading-font-size; }
-  h4, h5, h6 { font-size: $default-font-size; }
+  h1, h1.heading { font-size: $h1-font-size; }
+  h2, h2.heading { font-size: $h2-font-size; }
+  h3, h3.heading { font-size: $h3-font-size; }
+  h4, h5, h6 { font-size: 1em; }
 
   /* Headings wrap their text in an <a> for deep-linking; keep them looking like headings. */
   .heading > a:not(.link):not(.heading-anchor) {
@@ -473,6 +476,11 @@ $reader-font-size: 18px;
 
     .code-block-copy-icon {
       display: none;
+    }
+
+    // The block already sets the code size; inline code rules must not shrink it a second time.
+    code, pre {
+      font-size: inherit;
     }
 
     .cm-comment { color: $color-text-muted; font-style: italic; }
